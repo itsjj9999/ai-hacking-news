@@ -3,11 +3,13 @@
 The website that publishes one brief a day on hacking that involves AI.
 
 - `news.json` holds the news. Each morning one day is added to it.
-- `index.html` shows it. It is built from `src/page.html`: run `python3 tools/build.py`.
+- `src/page.html` holds the design and the fixed text.
+- `python3 tools/build.py` turns those two into the website: the front page, one page per day in
+  `brief/`, the sitemap and the feed. Run it after every change, and do not edit those files by hand.
 - `tools/merge.py` adds a day, and refuses it when the audit record is incomplete.
 
-Claude, an AI model, writes the news and checks it against its sources three times. No person
-checks it before it goes up. Found a mistake? Please open an issue.
+The news is automated by AI and can contain mistakes, so check the linked sources before you act on
+it. Found one? Please open an issue.
 
 To run a brief of your own, see [incident-brief](https://github.com/itsjj9999/incident-brief).
 

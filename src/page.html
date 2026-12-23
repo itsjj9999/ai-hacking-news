@@ -23,17 +23,22 @@ a{color:var(--link);text-underline-offset:3px;text-decoration-thickness:1px}a:ho
 :focus-visible{outline:3px solid var(--link);outline-offset:3px}
 .soft{color:var(--soft)}
 .top{padding-block:18px 0}
-.top .in{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:10px 32px;border-bottom:3px solid var(--ink)}
+.top .in{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:10px 32px}
 .name{font-size:22px;font-weight:800;letter-spacing:-.01em;padding-bottom:12px}
 nav{display:flex;gap:4px}
 nav a{display:flex;align-items:center;min-height:44px;padding:0 16px;color:var(--ink);text-decoration:none;font-weight:600}
 nav a:hover{background:var(--paper)}
 nav a[aria-current]{background:var(--ink);color:var(--bg)}
 .first{padding-top:28px}.hero{display:grid;gap:36px 64px}.word{display:block!important}
-.hero h1{font-size:clamp(32px,4.4vw,52px);line-height:1.05;margin-bottom:18px}
+.hero h1,.hero .big{font-size:clamp(30px,4vw,48px);line-height:1.05;margin-bottom:18px}
 .hero .lead{font-size:20px;line-height:1.5;max-width:60ch}
 .hero ul{margin-top:18px;max-width:62ch}
 .date{font-weight:600;margin-bottom:14px}
+.notice{margin-top:20px;font-size:15px;color:var(--soft);max-width:70ch}
+.legend{font-size:15px;color:var(--soft);max-width:78ch;margin-bottom:22px}
+.b0{--c:var(--b0)}.b1{--c:var(--b1)}.b2{--c:var(--b2)}
+.day>h3 a{color:inherit;text-decoration:none}.day>h3 a:hover{text-decoration:underline}
+.turn{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px 40px}.turn a{max-width:46ch}.turn b{display:block}
 figure h2{font-size:21px;margin-bottom:4px}
 .plot{display:flex;align-items:end;gap:10px;min-height:250px;margin-top:18px;border-bottom:2px solid var(--ink)}
 .col{flex:1 1 0;max-width:64px;display:flex;flex-direction:column-reverse;gap:3px;padding-bottom:3px}
@@ -83,6 +88,7 @@ button:hover{background:var(--ink);color:var(--bg)}
 .wine{background:var(--claret);color:#fff}
 .wine h1{font-size:clamp(32px,4.8vw,52px);line-height:1.05;margin-bottom:18px;max-width:18ch}
 .wine p{font-size:20px;line-height:1.5;max-width:58ch}
+.greet{margin-top:0;padding-block:clamp(26px,3.4vw,44px)}.greet h1{max-width:none;margin-bottom:14px}.greet p{font-size:18px;max-width:68ch}.greet .notice{max-width:80ch;text-wrap:pretty;font-size:16px;color:#ffd9e2;margin-top:12px}
 .wine .go{display:inline-flex;align-items:center;min-height:52px;margin-top:26px;padding:0 24px;background:#fff;color:#7d0c32;font-weight:800;text-decoration:none}
 .wine .go:hover{background:#ffe3dc}.wine :focus-visible{outline-color:#fff}
 .steps{list-style:none;padding:0;counter-reset:s;display:grid;gap:34px}
@@ -111,14 +117,20 @@ summary{grid-template-columns:14px minmax(0,1fr) auto}summary span{grid-column:a
 </div></header>
 
 <main id="view-news">
+<section class="band wine greet"><div class="in">
+<h1>Your daily news on AI hacking</h1>
+<p>A new brief goes up every morning, around 9:00 Eastern European time. It covers attackers using AI, attacks on AI systems, and flaws found by AI. Every story links to its sources and is checked against them before it goes up.</p>
+<p class="notice">This brief is automated by AI and can contain mistakes, so check the linked sources before you act on it.</p>
+</div></section>
 <section class="band first"><div class="in hero">
-<div id="top"><h1>Loading today’s brief</h1></div>
+<div id="top"><h2 class="big">Loading today’s brief</h2></div>
 <figure id="chart"></figure>
 </div></section>
 <section class="band paper" id="today" hidden><div class="in"><h2>New today</h2><div id="new"></div></div></section>
 <section class="band" id="extra" hidden><div class="in two"><div id="updates"></div><div id="terms"></div></div></section>
 <section class="band paper" id="archive" hidden><div class="in">
 <h2>Every incident so far</h2>
+<p class="legend">Confirmed: a primary source or two independent outlets. Likely: one outlet, or a company’s own claim. Unverified: a single unconfirmed claim.</p>
 <form class="find" id="find">
 <label for="q">Search<input id="q" type="search" autocomplete="off"></label>
 <label for="b">Subject<select id="b"><option value="">All subjects</option></select></label>
@@ -129,9 +141,6 @@ summary{grid-template-columns:14px minmax(0,1fr) auto}summary span{grid-column:a
 <button class="more" id="more" hidden>Show older days</button>
 </div></section>
 <footer class="band"><div class="in">
-<h2>How this page is made</h2>
-<p>An AI model, Claude, searches the news every morning, opens the sources and writes the brief. A new one appears around 9:00 Eastern European time. It then checks the text against those sources three times. <strong>No person checks it before it goes up, so it can still contain mistakes.</strong> Open the source before you act on anything.</p>
-<p><strong>Confirmed</strong> means a primary source, or two independent outlets. <strong>Likely</strong> means one outlet, or a company’s own claim. <strong>Unverified</strong> means a single unconfirmed claim.</p>
 <p>Found a mistake? <a href="https://github.com/itsjj9999/ai-hacking-news/issues" rel="noopener">Report it on GitHub</a>.</p>
 </div></footer>
 </main>
@@ -159,19 +168,19 @@ incident-brief run</pre></div></div></li>
 </ol></div></section>
 <section class="band paper"><div class="in facts">
 <div><h3>What it costs</h3><p>The tool is free, but the AI model is not. Web searches cost at most $0.15 a day with the default settings. The text the model reads and writes is charged on top and is usually the larger part. Each run prints what it used.</p></div>
-<div><h3>What it checks</h3><p>Every cited page must have been opened during the run. Identifiers such as CVE numbers must appear on one of those pages. The tool cannot check that every sentence is right.</p></div>
+<div><h3>What it checks</h3><p>Every cited page must have been opened during the run. Identifiers such as CVE numbers must appear on one of those pages.</p></div>
 <div><h3>Other subjects</h3><p>One settings file, <code>brief.toml</code>, decides what it follows. The download includes a second example that follows product recalls instead of hacking.</p></div>
 </div></section>
 <footer class="band"><div class="in">
 <h2>Good to know</h2>
-<p>This is version 0.1.0. Its tests pass against a stand-in for Anthropic’s service. It has not been run against the real one yet, so you may hit a problem. The license is MIT: you can use, change and share the code.</p>
-<p>The news on this page is written by a scheduled Claude task that follows the same routine. The tool is a separate version that anyone can run.</p>
+<p>This is an early version (0.1.0), run so far only with test data, and its AI can make mistakes. The license is MIT: you can use, change and share the code.</p>
+<p>The news on this site follows the same routine but runs separately.</p>
 </div></footer>
 </main>
 
 <script>
 {
-const $=id=>document.getElementById(id);
+const $=id=>document.getElementById(id),site=document.documentElement.hasAttribute('data-site');
 const h=(tag,props,...kids)=>{const e=document.createElement(tag);for(const[k,v]of Object.entries(props||{})){if(k==='c')e.style.setProperty('--c',v);else if(k==='class')e.className=v;else e.setAttribute(k,v)}e.append(...kids.flat().filter(x=>x!=null&&x!==false));return e};
 const BEATS=['Attackers using AI','Attacks on AI systems','AI-found vulnerability'];
 const color=b=>BEATS.includes(b)?`var(--b${BEATS.indexOf(b)})`:'var(--soft)';
@@ -201,8 +210,8 @@ function show(data){
   const fresh=of(today.date);
 
   $('top').replaceChildren(
-    h('p',{class:'date'},`${long(today.date)}, day ${today.n}`),
-    h('h1',{},today.headline),
+    h('p',{class:'date'},`The big story, ${long(today.date)}`),
+    h('h2',{class:'big'},today.headline),
     today.lead?h('p',{class:'lead'},today.lead):'',
     today.minute?.length?h('ul',{},today.minute.map(m=>h('li',{},m))):'');
 
@@ -226,7 +235,7 @@ function show(data){
   $('updates').replaceChildren(...(ups.length?[h('h2',{},'Updates on earlier incidents'),h('ul',{},ups.map(u=>h('li',{},h('a',{href:'#'+u.id},items.find(i=>i.id===u.id)?.title||u.id),': ',u.t,' (',links(u.sources),')')))]:[]));
   $('terms').replaceChildren(...(terms.length?[h('h2',{},'Words used today'),h('dl',{},terms.map(t=>h('div',{class:'word'},h('dt',{},t.w),h('dd',{},t.m))))]:[]));
 
-  $('archive').hidden=false;
+  $('archive').hidden=$('find').hidden=false;
   if($('b').options.length===1)BEATS.forEach(b=>$('b').append(h('option',{},b)));
   const PAGE=14;let limit=PAGE;
   const text=new Map(items.map(i=>[i,JSON.stringify(i).toLowerCase()]));
@@ -236,7 +245,7 @@ function show(data){
     const groups=days.map(d=>[d,hit.filter(i=>i.day===d.date)]).filter(([,x])=>x.length);
     $('count').value=hit.length===items.length?many(hit.length,'incident'):`${hit.length} of ${many(items.length,'incident')}`;
     $('list').replaceChildren(...groups.slice(0,limit).map(([d,x])=>h('section',{class:'day'},
-      h('h3',{},h('span',{},long(d.date)),d.headline),
+      h('h3',{},h('span',{},long(d.date)),site?h('a',{href:`brief/${d.date}/`},d.headline):d.headline),
       x.map(i=>{const e=h('details',{id:i.id},h('summary',{},h('i',{c:color(i.beat)}),h('b',{},i.title),h('span',{},i.level)));
         e.addEventListener('toggle',()=>{if(e.open&&!e.querySelector('.body'))e.append(body(i))});return e}))));
     if(!groups.length)$('list').replaceChildren(h('p',{},'Nothing matches. Try fewer words or another subject.'));
@@ -256,6 +265,7 @@ function show(data){
 let openItem=()=>false;
 function route(){
   const key=location.hash.slice(1),run=key==='run';
+  if(site){if(run&&$('top'))location.replace('run/');else openItem(key);return}
   $('view-run').hidden=!run;$('view-news').hidden=run;
   for(const[id,on]of[['tab-news',!run],['tab-run',run]])on?$(id).setAttribute('aria-current','page'):$(id).removeAttribute('aria-current');
   if(!openItem(key)&&(run||key==='news'))scrollTo(0,0);
@@ -268,7 +278,7 @@ for(const box of document.querySelectorAll('.cmd')){
   box.append(b);
 }
 route();
-fetch('news.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{show(d);route()})
-  .catch(()=>$('top').replaceChildren(h('h1',{},'The news could not be loaded'),h('p',{class:'lead'},'Reload the page to try again.')));
+if($('top'))fetch('news.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{show(d);route()})
+  .catch(()=>site||$('top').replaceChildren(h('h2',{class:'big'},'The news could not be loaded'),h('p',{class:'lead'},'Reload the page to try again.')));
 }
 </script>
