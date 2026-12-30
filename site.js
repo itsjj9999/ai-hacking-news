@@ -6,6 +6,11 @@ const color=b=>BEATS.includes(b)?`var(--b${BEATS.indexOf(b)})`:'var(--soft)';
 const at=d=>{const[y,m,n]=String(d).split('-').map(Number);return new Date(y,m-1,n)};
 const long=d=>at(d).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
 const short=d=>at(d).toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+const plain=d=>d.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+// A brief also covers the days since the one before it, at most a week, so a missed day leaves no hole in the dates.
+const start=(d,before)=>{const e=at(d.date),day=n=>new Date(e.getFullYear(),e.getMonth(),e.getDate()-n);let n=0;while(before&&n<6&&day(n+1)>at(before.date))n++;return{from:day(n),span:n+1}};
+const when=d=>{const a=d.from,b=at(d.date);return d.span===1?long(d.date):a.getMonth()===b.getMonth()?`${a.getDate()}–${plain(b)}`:`${plain(a)} – ${plain(b)}`};
+const tick=d=>(d.span===1?'':d.from.getDate()+'–')+short(d.date).replace(' ','\n');
 const many=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
 const links=list=>(list||[]).filter(s=>/^https:\/\//.test(s.u)).flatMap((s,i)=>[i?', ':'',h('a',{href:s.u,rel:'noopener noreferrer'},s.n)]);
 
@@ -24,23 +29,23 @@ function body(it,fold){
 }
 
 function show(data){
-  const days=[...data.days].sort((a,b)=>a.date<b.date?1:-1), items=data.items, today=days[0];
+  const days=[...data.days].sort((a,b)=>a.date<b.date?1:-1).map((d,i,all)=>({...d,...start(d,all[i+1])})), items=data.items, today=days[0];
   const of=d=>items.filter(i=>i.day===d);
   const fresh=of(today.date);
 
   $('top').replaceChildren(
-    h('p',{class:'date'},`The big story, ${long(today.date)}`),
+    h('p',{class:'date'},`The big story, ${when(today)}`),
     h('h2',{class:'big'},today.headline),
     today.lead?h('p',{class:'lead'},today.lead):'',
     today.minute?.length?h('ul',{},today.minute.map(m=>h('li',{},m))):'');
 
   const last=days.slice(0,14).reverse(), shown=last.flatMap(d=>of(d.date));
   $('chart').replaceChildren(
-    h('h2',{},`${many(shown.length,'incident')} logged in ${many(last.length,'day')}`),
+    h('h2',{},`${many(shown.length,'incident')} logged in ${many(last.reduce((n,d)=>n+d.span,0),'day')}`),
     h('p',{class:'soft'},'Each block is one incident. Select one to read it.'),
     h('div',{class:'plot'},last.map(d=>h('div',{class:'col'},of(d.date).sort((a,b)=>BEATS.indexOf(a.beat)-BEATS.indexOf(b.beat))
       .map(i=>h('a',{href:'#'+i.id,title:i.title,'aria-label':i.title,c:color(i.beat)}))))),
-    h('div',{class:'axis','aria-hidden':'true'},last.map((d,i)=>h('span',{},last.length>8&&i%2?'':short(d.date)))),
+    h('div',{class:'axis','aria-hidden':'true'},last.map((d,i)=>h('span',{},last.length>8&&(last.length-1-i)%2?'':tick(d)))),
     h('ul',{class:'key'},BEATS.map(b=>h('li',{},h('i',{c:color(b)}),b,h('b',{},String(shown.filter(i=>i.beat===b).length))))));
 
   $('today').hidden=false;
@@ -64,7 +69,7 @@ function show(data){
     const groups=days.map(d=>[d,hit.filter(i=>i.day===d.date)]).filter(([,x])=>x.length);
     $('count').value=hit.length===items.length?many(hit.length,'incident'):`${hit.length} of ${many(items.length,'incident')}`;
     $('list').replaceChildren(...groups.slice(0,limit).map(([d,x])=>h('section',{class:'day'},
-      h('h3',{},h('span',{},long(d.date)),site?h('a',{href:`brief/${d.date}/`},d.headline):d.headline),
+      h('h3',{},h('span',{},when(d)),site?h('a',{href:`brief/${d.date}/`},d.headline):d.headline),
       x.map(i=>{const e=h('details',{id:i.id},h('summary',{},h('i',{c:color(i.beat)}),h('b',{},i.title),h('span',{},i.level)));
         e.addEventListener('toggle',()=>{if(e.open&&!e.querySelector('.body'))e.append(body(i))});return e}))));
     if(!groups.length)$('list').replaceChildren(h('p',{},'Nothing matches. Try fewer words or another subject.'));

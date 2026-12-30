@@ -8,7 +8,7 @@ Writes index.html, run/, one page per day in brief/, 404.html, style.css, site.j
 robots.txt and feed.xml. The pages hold the full text, so they also work without JavaScript.
 """
 import json, pathlib, re, sys
-from datetime import date
+from datetime import date, timedelta
 from html import escape
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -26,6 +26,11 @@ news = json.loads((ROOT / "news.json").read_text(encoding="utf-8"))
 days = sorted(news["days"], key=lambda d: d["date"], reverse=True)
 items = news["items"]
 of = lambda d: [i for i in items if i["day"] == d["date"]]
+# A brief also covers the days since the one before it, at most a week, so a missed day leaves no hole in the dates.
+for d, before in zip(days, days[1:] + [None]):
+    end = date.fromisoformat(d["date"])
+    d["from"] = max(date.fromisoformat(before["date"]) + timedelta(1), end - timedelta(6)) if before else end
+    d["span"] = (end - d["from"]).days + 1
 
 
 def write(path, text):
@@ -37,6 +42,17 @@ def write(path, text):
 # --- small pieces -------------------------------------------------------------------------------
 plain = lambda d: f"{d.day} {d:%B %Y}"
 long = lambda s: f"{date.fromisoformat(s):%A} {plain(date.fromisoformat(s))}"
+def when(d):
+    a, b = d["from"], date.fromisoformat(d["date"])
+    if a == b: return long(d["date"])
+    return f"{a.day}–{plain(b)}" if a.month == b.month else f"{plain(a)} – {plain(b)}"
+
+
+def tick(d):
+    a, b = d["from"], date.fromisoformat(d["date"])
+    return (f"{b.day}" if a == b else f"{a.day}–{b.day}") + f"\n{b:%b}"
+
+
 many = lambda n, w: f"{n} {w}{'' if n == 1 else 's'}"
 beat = lambda i: f"b{BEATS.index(i['beat'])}"
 nice = lambda t: escape(re.sub(r"\b\d{4}-\d{2}-\d{2}\b", lambda m: plain(date.fromisoformat(m[0])), str(t)))
@@ -66,8 +82,8 @@ def article(i):
 
 
 def top(d, front=False):
-    when = f'<time datetime="{d["date"]}">{long(d["date"])}</time>'
-    first, title = (f"The big story, {when}", f'<h2 class="big">{escape(d["headline"])}</h2>') if front else (f"{when}, day {d['n']}", f"<h1>{escape(d['headline'])}</h1>")
+    dated = f'<time datetime="{d["date"]}">{when(d)}</time>'
+    first, title = (f"The big story, {dated}", f'<h2 class="big">{escape(d["headline"])}</h2>') if front else (f"{dated}, " + (f"day {d['n']}" if d["span"] == 1 else f"days {d['n'] - d['span'] + 1}–{d['n']}"), f"<h1>{escape(d['headline'])}</h1>")
     lead = f'<p class="lead">{escape(d["lead"])}</p>' if d.get("lead") else ""
     minute = "".join(f"<li>{escape(m)}</li>" for m in d.get("minute", []))
     return (f'<p class="date">{first}</p>{title}{lead}' + (f"<ul>{minute}</ul>" if minute else ""))
@@ -168,13 +184,13 @@ shown = [i for d in last for i in of(d)]
 bars = "".join('<div class="col">' + "".join(
     f'<a class="{beat(i)}" href="#{i["id"]}" title="{escape(i["title"])}" aria-label="{escape(i["title"])}"></a>'
     for i in sorted(of(d), key=beat)) + "</div>" for d in last)
-axis = "".join("<span>" + ("" if len(last) > 8 and n % 2 else f"{date.fromisoformat(d['date']):%-d %b}") + "</span>" for n, d in enumerate(last))
+axis = "".join("<span>" + ("" if len(last) > 8 and (len(last) - 1 - n) % 2 else tick(d)) + "</span>" for n, d in enumerate(last))
 key = "".join(f'<li><i class="b{n}"></i>{b}<b>{sum(i["beat"] == b for i in shown)}</b></li>' for n, b in enumerate(BEATS))
-chart = (f'<h2>{many(len(shown), "incident")} logged in {many(len(last), "day")}</h2>'
+chart = (f'<h2>{many(len(shown), "incident")} logged in {many(sum(d["span"] for d in last), "day")}</h2>'
          '<p class="soft">Each block is one incident. Select one to read it.</p>'
          f'<div class="plot">{bars}</div><div class="axis" aria-hidden="true">{axis}</div><ul class="key">{key}</ul>')
 archive = "".join(
-    f'<section class="day"><h3><span>{long(d["date"])}</span><a href="brief/{d["date"]}/">{escape(d["headline"])}</a></h3>'
+    f'<section class="day"><h3><span>{when(d)}</span><a href="brief/{d["date"]}/">{escape(d["headline"])}</a></h3>'
     + ("<ul>" + "".join(f'<li><a href="brief/{d["date"]}/#{i["id"]}">{escape(i["title"])}</a></li>' for i in of(d)) + "</ul>"
        if n < 14 and of(d) else "") + "</section>" for n, d in enumerate(days))
 body = fill(home, '<h2 class="big">Loading today’s brief</h2>', top(today, front=True))
