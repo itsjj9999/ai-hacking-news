@@ -43,7 +43,7 @@ figure h2{font-size:21px;margin-bottom:4px}
 .col a{display:block;height:17px;background:var(--c)}
 .col a:hover,.col a:focus-visible{outline:3px solid var(--ink);outline-offset:0;position:relative}
 .axis{display:flex;gap:10px;font-size:14px;color:var(--soft);padding-top:6px}
-.axis span{flex:1 1 0;max-width:64px;text-align:center}
+.axis span{flex:1 1 0;min-width:0;max-width:64px;display:flex;flex-direction:column;align-items:center;white-space:pre;text-align:center}
 .key{list-style:none;padding:0;margin-top:16px;font-size:15px}
 .key li{display:grid;grid-template-columns:14px 1fr auto;gap:10px;align-items:center;margin:0;padding:5px 0}
 .key i,.beat i{display:block;width:14px;height:14px;background:var(--c)}
