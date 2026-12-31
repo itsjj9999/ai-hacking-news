@@ -5,7 +5,7 @@ python3 tools/build.py yourdomain.com              your own domain
 python3 tools/build.py name.github.io/repository   the free GitHub address
 
 Writes index.html, run/, one page per day in brief/, 404.html, style.css, site.js, sitemap.xml,
-robots.txt and feed.xml. The pages hold the full text, so they also work without JavaScript.
+robots.txt, .well-known/security.txt and feed.xml. The pages hold the full text, so they also work without JavaScript.
 """
 import json, pathlib, re, sys
 from datetime import date, timedelta
@@ -239,6 +239,9 @@ entry = lambda path, day="": f"<url><loc>{SITE}{path}</loc>" + (f"<lastmod>{day}
 write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
       + entry("", max(d["changed"] for d in days)) + entry("run/") + "".join(entry(f"brief/{d['date']}/", d["changed"]) for d in days) + "</urlset>\n")
 write("robots.txt", f"User-agent: *\nAllow: /\n\nSitemap: {SITE}sitemap.xml\n")
+# The end date is required. It moves on with every daily brief, so it only passes if the site is abandoned.
+write(".well-known/security.txt", "Contact: https://github.com/itsjj9999/ai-hacking-news/issues\n"
+      f"Expires: {date.fromisoformat(days[0]['date']) + timedelta(180)}T00:00:00Z\nPreferred-Languages: en\nCanonical: {SITE}.well-known/security.txt\n")
 write("feed.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel>\n'
       f'<title>{NAME}</title><link>{SITE}</link><description>{escape(ABOUT)}</description><language>en</language>\n'
       f'<atom:link href="{SITE}feed.xml" rel="self" type="application/rss+xml"/>\n'
