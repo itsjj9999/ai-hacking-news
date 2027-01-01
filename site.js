@@ -102,6 +102,6 @@ for(const box of document.querySelectorAll('.cmd')){
   box.append(b);
 }
 route();
-if($('top'))fetch('news.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{show(d);route()})
+if($('top'))fetch('news.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{show(d);route()})
   .catch(()=>site||$('top').replaceChildren(h('h2',{class:'big'},'The news could not be loaded'),h('p',{class:'lead'},'Reload the page to try again.')));
 }
