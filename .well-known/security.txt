@@ -1,4 +1,4 @@
 Contact: https://github.com/itsjj9999/ai-hacking-news/issues
-Expires: 2027-06-30T00:00:00Z
+Expires: 2027-07-01T00:00:00Z
 Preferred-Languages: en
 Canonical: https://aihackingbrief.com/.well-known/security.txt
